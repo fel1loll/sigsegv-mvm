@@ -15,9 +15,6 @@ class CPlayer {};
 namespace Mod::Perf::HLTV_Optimize
 {
 
-    ConVar cvar_rate_between_rounds("sig_perf_hltv_rate_between_rounds", "8", FCVAR_NOTIFY,
-		"Source TV snapshotrate between rounds");
-
     bool hltvServerEmpty = false;
     bool recording = false;
 
@@ -234,10 +231,6 @@ namespace Mod::Perf::HLTV_Optimize
             restore = tv_snapshotrate.GetFloat();
             tv_snapshotrate.SetValue(1.0f);
         }
-        else if (TeamplayRoundBasedRules()->State_Get() != GR_STATE_RND_RUNNING && hltvServerEmpty) {
-            restore = tv_snapshotrate.GetFloat();
-            tv_snapshotrate.SetValue(cvar_rate_between_rounds.GetFloat());
-        }
         auto result = DETOUR_MEMBER_CALL();
         if (restore != FLT_MIN) {
             tv_snapshotrate.SetValue(restore);
@@ -268,7 +261,7 @@ namespace Mod::Perf::HLTV_Optimize
 			MOD_ADD_DETOUR_MEMBER(CBaseServer_GetFreeClient,       "CBaseServer::GetFreeClient");
 			MOD_ADD_DETOUR_MEMBER(CPlayer_IsSourceTV,              "CPlayer::IsSourceTV");
 
-            // Limit snapshot rate when between rounds or when hltv server is empty and not recording
+            // Limit snapshot rate when hltv server is empty and not recording
 			MOD_ADD_DETOUR_MEMBER(CHLTVDemoRecorder_RecordStringTables, "CHLTVDemoRecorder::RecordStringTables");
 #ifdef SE_IS_SDK2013_BASED
 			MOD_ADD_DETOUR_MEMBER(CHLTVDemoRecorder_StopRecording_clone, "CHLTVDemoRecorder::StopRecording [clone]");
